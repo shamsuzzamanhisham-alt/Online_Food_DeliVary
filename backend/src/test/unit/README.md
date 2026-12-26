@@ -1,70 +1,37 @@
-# Backend Unit Tests
+# Backend unit tests
 
-## Setup
+The backend uses **Vitest** in a Node.js environment. The [test configuration](../../../vitest.config.js) loads [shared setup](../setup.js) and discovers both unit and integration tests under `src/test`.
 
-```bash
-npm install --save-dev jest @babel/core @babel/preset-env babel-jest
-```
+## Run the tests
 
-Add to your `package.json`:
-
-```json
-{
-  "scripts": {
-    "test": "jest --coverage",
-    "test:watch": "jest --watchAll"
-  },
-  "jest": {
-    "transform": {
-      "^.+\\.js$": "babel-jest"
-    },
-    "testEnvironment": "node",
-    "moduleNameMapper": {
-      "^(\\.{1,2}/.*)\\.js$": "$1"
-    },
-    "coverageDirectory": "coverage",
-    "collectCoverageFrom": [
-      "controllers/**/*.js",
-      "middleware/**/*.js",
-      "models/**/*.js",
-      "factories/**/*.js",
-      "strategies/**/*.js"
-    ]
-  }
-}
-```
-
-Create `babel.config.json` in your project root:
-
-```json
-{
-  "presets": [
-    ["@babel/preset-env", { "targets": { "node": "current" } }]
-  ]
-}
-```
-
-## Test Files
-
-| File | What's covered |
-|---|---|
-| `AuthMiddleware.test.js` | Token validation, generation, missing/expired tokens |
-| `FoodController.test.js` | All 5 endpoints: add, list, update, remove, search |
-| `OrderController.test.js` | All 7 endpoints: place, verify, userOrders, list, status, getById, cancel |
-| `UserController.test.js` | login, register, getUserProfile — success & error paths |
-| `CartController.test.js` | add, remove, get, clear — success & error paths |
-| `PaymentStrategy.test.js` | BaseStrategy, CardStrategy (Stripe), CodStrategy, PaymentProcessor context |
-| `Models.UploadFactory.test.js` | Mongoose query delegation, UploadMiddlewareFactory presets & fileFilter logic |
-
-## Run
+Use the following commands from the repository root.
 
 ```bash
-npm test
+npm --prefix backend install
+npm --prefix backend test -- src/test/unit
 ```
 
-## Key Patterns
+| Task | Command |
+| --- | --- |
+| Run one test file | `npm --prefix backend test -- src/test/unit/cartService.test.js` |
+| Watch unit tests | `npm --prefix backend run test:watch -- src/test/unit` |
+| Run the integration suite | `npm --prefix backend test -- src/test/integration` |
+| Run all backend tests | `npm --prefix backend test` |
+| Generate coverage | `npm --prefix backend run test:coverage` |
 
-- **All external dependencies are mocked** — no real DB, no real Stripe, no real file system.
-- **Every controller** is tested for both the happy path and common error paths (404, 400, 500).
-- **PaymentProcessor** tests cover strategy switching, chaining, and unknown methods.
-- **UploadMiddlewareFactory** tests cover all three presets, custom strategies, and the fileFilter accept/reject logic.
+Coverage uses the V8 provider and writes reports to `backend/coverage/`. See [package scripts](../../../package.json) and the [project setup guide](../../../../README.md#run-locally).
+
+## Find a test
+
+| Area | Examples |
+| --- | --- |
+| Authentication | [Middleware](./AuthMiddlewareNew.test.js) · [User service](./userService.test.js) |
+| Request handling | [Cart](./CartControllerNew.test.js) · [Food](./FoodControllerNew.test.js) · [Orders](./OrderControllerNew.test.js) · [Users](./UserControllerNew.test.js) |
+| Business logic | [Cart](./cartService.test.js) · [Food](./foodService.test.js) · [Orders](./orderService.test.js) |
+| Payments | [Payment strategies](./PaymentStrategyNew.test.js) · [Stripe service](./stripeService.test.js) |
+| Uploads and validation | [File strategies](./fileUploadStrategies.test.js) · [Base strategies](./baseStrategies.test.js) · [Middleware and factory](./middlewareAndFactory.test.js) |
+| Persistence and email | [Models](./models.test.js) · [Email service](./EmailService.test.js) |
+
+## Adding a test
+
+Use a filename ending in `.test.js` so Vitest discovers it. Keep external calls isolated with test doubles, and cover a success case and a failure case. For requests that exercise the API through HTTP, see the [integration tests](../integration).
