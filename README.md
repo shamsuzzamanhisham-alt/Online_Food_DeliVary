@@ -1,276 +1,87 @@
-# 🍔 Online Food Delivery
+# Online Food Delivery
 
-A full-stack food delivery web application with a customer-facing storefront, an admin dashboard, and a RESTful backend API.
+A full-stack ordering application with a React storefront, a separate admin dashboard and an Express API backed by MongoDB. Customers can browse the menu, manage a cart, choose cash on delivery or Stripe checkout and track orders. Staff can manage menu items and update order status.
 
-## Overview
+## Explore the code
 
-| Part | Tech Stack | Port |
-|------|-----------|------|
-| [Frontend](./frontend/README.md) | React 19, Vite, Axios, Firebase | 5173 |
-| [Backend](./backend/README.md) | Node.js, Express, MongoDB, Stripe | 4000 |
-| Admin | React 18, Vite, Axios | 5174 |
+| Component | Where to start | Local URL |
+| --- | --- | --- |
+| [Storefront](./Frontend) | [Cart and menu state](./Frontend/src/context/StoreContext.jsx) | http://localhost:5173 |
+| [Admin dashboard](./admin) | [API client](./admin/src/services/ApiService.js) | http://localhost:5174 |
+| [Express API](./backend) | [Server entry point](./backend/src/server.js) | http://localhost:4002 |
 
-## Features
+The [routes](./backend/src/routes) connect requests to [controllers](./backend/src/controllers). The [services](./backend/src/services) handle business logic, including cart updates and payment processing. [Mongoose models](./backend/src/models) define the stored data.
 
-### Customer App
-- Browse and search food items by category
-- Shopping cart with real-time totals
-- User registration & login (email/password)
-- Social login via Google and Facebook (Firebase)
-- Place orders — Stripe payment or Cash on Delivery
-- Order history & live status tracking
-- Animated page transitions, fully responsive layout
+## Run locally
 
-### Admin Dashboard
-- Add, edit, and remove food items (with image upload)
-- View and manage all orders
-- Update order status
-
-### Backend API
-- JWT-based authentication
-- OOP architecture (controllers, services, models as classes)
-- Image uploads via Cloudinary
-- Stripe payment integration
-- Rate limiting
-
-## Prerequisites
-
-- **Node.js** v16+
-- **MongoDB** v5+
-- A **Stripe** account (for card payments)
-- A **Firebase** project (for social login — optional)
-- A **Cloudinary** account (for image uploads)
-
-## Getting Started
-
-### 1. Clone the repository
+Use Node.js 22.12 or newer in the 22.x series, npm and a running MongoDB instance. The commands below use a Bash-compatible shell.
 
 ```bash
-git clone https://github.com/hisham2028/Online_Food_DeliVary.git
+git clone https://github.com/shamsuzzamanhisham-alt/Online_Food_DeliVary.git
 cd Online_Food_DeliVary
+npm --prefix backend install
+npm --prefix Frontend install
+npm --prefix admin install
+mkdir -p backend/uploads
 ```
 
-### 2. Set up the Backend
+### 1. Configure the API
 
-```bash
-cd backend
-npm install
-cp .env.example .env   # then edit .env with your credentials
-npm run dev
-```
+Create `backend/.env` with your local settings. Replace the JWT placeholder with a long, randomly generated secret.
 
-Key environment variables (`backend/.env`):
-
-| Variable | Description |
-|---|---|
-| `MONGODB_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret key for JWT signing |
-| `STRIPE_SECRET_KEY` | Stripe secret key |
-| `PORT` | Server port (default `4000`) |
-| `FRONTEND_URL` | Customer app URL (default `http://localhost:5173`) |
-
-### 3. Set up the Frontend
-
-```bash
-cd frontend
-npm install
-cp .env.example .env   # then add Firebase credentials
-npm run dev
-```
-
-### 4. Set up the Admin Panel
-
-```bash
-cd admin
-npm install
-npm run dev
-```
-
-The admin panel runs on `http://localhost:5174` by default.
-
-## Project Structure
-
-```
-Online_Food_DeliVary/
-├── frontend/   # Customer-facing React app
-├── backend/    # Express REST API (OOP architecture)
-└── admin/      # Admin React dashboard
-```
-
-## Scripts
-
-| Directory | Command | Description |
-|---|---|---|
-| `backend` | `npm run dev` | Start API with auto-reload |
-| `backend` | `npm start` | Start API in production mode |
-| `frontend` | `npm run dev` | Start dev server |
-| `frontend` | `npm run build` | Production build |
-| `frontend` | `npm run test` | Run unit tests |
-| `admin` | `npm run dev` | Start admin dev server |
-| `admin` | `npm run build` | Production build |
-
-## API Referene
-# Food Delivery Backend - OOP Architecture
-
-## Installation Instructions
-
-### Prerequisites
-- Node.js (v16 or higher)
-- MongoDB (v5 or higher)
-- npm or yarn
-
-### Step 1: Clone/Download the Project
-```bash
-cd food-delivery-oop
-```
-
-### Step 2: Install Dependencies
-```bash
-npm install
-```
-
-### Step 3: Configure Environment Variables
-```bash
-cp .env.example .env
-```
-
-Edit the `.env` file and update the following variables:
-```
-MONGODB_URI=mongodb://localhost:27017/food-delivery
-JWT_SECRET=your_secure_random_string_here
-STRIPE_SECRET_KEY=your_stripe_secret_key
-PORT=4000
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27017/food-delivery
+JWT_SECRET=replace-with-a-random-local-secret
+PORT=4002
 FRONTEND_URL=http://localhost:5173
 ```
 
-### Step 4: Start MongoDB
-Make sure MongoDB is running on your system:
+The API defaults to port 4000. This setup uses **4002** because the [admin dashboard](./admin/src/App.jsx) and [storefront authentication service](./Frontend/src/services/authService.js) use that port.
+
+### 2. Point the storefront at your local server
+
+Create `Frontend/.env` so the storefront loads the local API instead of its hosted fallback.
+
+```dotenv
+VITE_API_URL=http://localhost:4002
+```
+
+For Stripe checkout, set `STRIPE_SECRET_KEY` in `backend/.env` using a test key. For Firebase sign-in, supply the six `VITE_FIREBASE_*` values listed in the [Firebase configuration](./Frontend/src/firebase/config.js) and enable the relevant providers in your Firebase project.
+
+Keep credentials out of Git. Vite exposes `VITE_*` variables to the browser. Store server secrets only in the backend environment.
+
+### 3. Start each service
+
+Run each command in a separate terminal from the repository root.
+
 ```bash
-# For Linux/Mac
-sudo systemctl start mongod
-
-# For Windows (if installed as service)
-net start MongoDB
+npm --prefix backend run dev
+npm --prefix Frontend run dev -- --port 5173 --strictPort
+npm --prefix admin run dev -- --port 5174 --strictPort
 ```
 
-### Step 5: Run the Application
+Open [the API root](http://localhost:4002/) and look for `API Working Successfully`. With an empty database, use the admin dashboard to add a menu item with an image. Refresh the storefront and check that the item appears. Uploaded images are stored in `backend/uploads` and served at `/images`.
 
-**Development Mode (with auto-reload):**
+## Tests and builds
+
+Each component has its own Vitest suite. Run these from the repository root.
+
 ```bash
-npm run dev
+npm --prefix backend test
+npm --prefix Frontend test
+npm --prefix admin test -- --run
+npm --prefix Frontend run build
+npm --prefix admin run build
 ```
 
-**Production Mode:**
-```bash
-npm start
-```
+## API overview
 
-The server will start on `http://localhost:4000`
-
-### Step 6: Test the API
-Open your browser or Postman and navigate to:
-```
-http://localhost:4000
-```
-
-You should see: "API Working Successfully"
-
-## API Endpoints
-
-### User Routes (`/api/user`)
-- `POST /register` - Register new user
-- `POST /login` - Login user
-- `GET /profile` - Get user profile (requires auth)
-
-### Food Routes (`/api/food`)
-- `POST /add` - Add food item (with image upload)
-- `GET /list` - Get all food items
-- `POST /remove` - Remove food item
-- `PUT /update/:id` - Update food item
-- `GET /search` - Search food items
-
-### Cart Routes (`/api/cart`)
-- `POST /add` - Add item to cart (requires auth)
-- `POST /remove` - Remove item from cart (requires auth)
-- `POST /get` - Get user cart (requires auth)
-- `POST /clear` - Clear cart (requires auth)
-
-### Order Routes (`/api/order`)
-- `POST /place` - Place new order (requires auth)
-- `POST /verify` - Verify payment
-- `POST /userorders` - Get user orders (requires auth)
-- `GET /list` - Get all orders
-- `POST /status` - Update order status
-- `GET /:id` - Get order by ID
-- `POST /cancel` - Cancel order (requires auth)
-
-## Project Structure
-```
-food-delivery-oop/
-├── src/
-│   ├── config/
-│   │   └── Database.js
-│   ├── controllers/
-│   │   ├── CartController.js
-│   │   ├── FoodController.js
-│   │   ├── OrderController.js
-│   │   └── UserController.js
-│   ├── middleware/
-│   │   └── AuthMiddleware.js
-│   ├── models/
-│   │   ├── FoodModel.js
-│   │   ├── OrderModel.js
-│   │   └── UserModel.js
-│   ├── routes/
-│   │   ├── CartRoute.js
-│   │   ├── FoodRoute.js
-│   │   ├── OrderRoute.js
-│   │   └── UserRoute.js
-│   ├── services/
-│   │   └── StripeService.js
-│   └── server.js
-├── uploads/
-├── .env
-├── .env.example
-├── .gitignore
-├── package.json
-└── README.md
-```
-
-## OOP Architecture Overview
-
-This project uses Object-Oriented Programming principles:
-
-- **Classes**: All controllers, models, routes, and services are implemented as classes
-- **Singleton Pattern**: Models, controllers, and services are exported as singleton instances
-- **Separation of Concerns**: Each class has a single responsibility
-- **Encapsulation**: Private methods and properties where appropriate
-- **Dependency Injection**: Services are injected into controllers
-
-## Troubleshooting
-
-### MongoDB Connection Error
-- Ensure MongoDB is running
-- Check MONGODB_URI in .env file
-- Verify MongoDB is accessible on the specified port
-
-### Port Already in Use
-- Change PORT in .env file
-- Or kill the process using port 4000
-
-### Stripe Errors
-- Verify STRIPE_SECRET_KEY is correct
-- Ensure Stripe account is properly configured
-
-### Upload Errors
-- Ensure `uploads/` directory exists
-- Check write permissions on uploads directory
-
-## Notes
-- Default port: 4000
-- Images are stored in `/uploads` directory
-- JWT tokens expire after 7 days
-- Minimum password length: 6 characters
+| Routes | Purpose |
+| --- | --- |
+| [`/api/user`](./backend/src/routes/UserRoute.js) | Register, sign in and retrieve a profile |
+| [`/api/food`](./backend/src/routes/FoodRoute.js) | List, search and manage menu items |
+| [`/api/cart`](./backend/src/routes/CartRoute.js) | Add, remove, retrieve and clear cart items |
+| [`/api/order`](./backend/src/routes/OrderRoute.js) | Place orders, verify payments, review history and update status |
 
 ## License
 
