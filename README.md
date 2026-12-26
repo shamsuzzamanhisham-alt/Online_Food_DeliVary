@@ -1,8 +1,31 @@
 # Online Food Delivery
 
+<img src="https://skillicons.dev/icons?i=react,vite,nodejs,express,mongodb,firebase" alt="React, Vite, Node.js, Express, MongoDB and Firebase" height="44">
+
+[Run locally](#run-locally) · [Tests and builds](#tests-and-builds) · [API overview](#api-overview)
+
 A full-stack ordering application with a React storefront, a separate admin dashboard and an Express API backed by MongoDB. Customers can browse the menu, manage a cart, choose cash on delivery or Stripe checkout and track orders. Staff can manage menu items and update order status.
 
 ## Explore the code
+
+```mermaid
+flowchart LR
+    S[React storefront] -->|Cart and orders| A[Express API]
+    D[Admin dashboard] -->|Menu and status| A
+    A -->|Store and retrieve| M[(MongoDB)]
+    A -->|Card payments| P[Stripe Checkout]
+```
+
+<details>
+<summary><strong>Trace an order through the application</strong></summary>
+
+1. The [cart state](./Frontend/src/context/StoreContext.jsx) connects the storefront to the API.
+2. The [order routes](./backend/src/routes/OrderRoute.js) dispatch checkout requests to the [order controller](./backend/src/controllers/OrderController.js).
+3. The [payment strategy](./backend/src/strategies/PaymentStrategy.js) handles Stripe checkout and cash on delivery separately.
+4. Staff use the [admin dashboard](./admin/src/App.jsx) to update order status.
+
+</details>
+
 
 | Component | Where to start | Local URL |
 | --- | --- | --- |
@@ -64,7 +87,7 @@ Open [the API root](http://localhost:4002/) and look for `API Working Successful
 
 ## Tests and builds
 
-Each component has its own Vitest suite. Run these from the repository root.
+Each component has its own Vitest suite. See the [storefront guide](./Frontend/README.md) and [backend test guide](./backend/src/test/unit/README.md) for focused runs. Run these from the repository root.
 
 ```bash
 npm --prefix backend test
